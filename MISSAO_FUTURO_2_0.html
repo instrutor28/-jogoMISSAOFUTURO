@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Missão Futuro — Jogo Educativo</title>
+<style>
+:root{--bg:#08111f;--panel:#101d30;--panel2:#16263d;--text:#f5f8ff;--muted:#9fb0c9;--green:#29d17d;--blue:#3c8dff;--yellow:#ffc83d;--red:#ff5b68;--purple:#a970ff;--gold:#ffd76a;--cyan:#43e7e7;--shadow:0 18px 55px #0007}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(circle at 20% 0,#17365c 0,transparent 30%),radial-gradient(circle at 90% 15%,#40235c 0,transparent 25%),var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.screen{min-height:100vh}.hero{display:grid;place-items:center;padding:30px 18px}.hero-card{width:min(980px,100%);padding:50px;border:1px solid #ffffff18;border-radius:32px;background:linear-gradient(145deg,#12243bea,#0b1628ed);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero-card:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:#43e7e71c;filter:blur(8px);right:-100px;top:-120px}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff16;color:#bcd1ef;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.logo{font-size:clamp(46px,8vw,86px);line-height:.9;margin:24px 0 10px;font-weight:1000;letter-spacing:-.055em;background:linear-gradient(90deg,#fff,#70f1db,#ffd76a);-webkit-background-clip:text;color:transparent}
+.subtitle{font-size:clamp(18px,3vw,27px);color:#d6e1f2;margin:0 0 16px}.tagline{font-size:18px;color:var(--gold);font-weight:800;margin:0 0 34px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}.btn{padding:14px 19px;border-radius:15px;background:#223551;color:white;font-weight:900;box-shadow:0 8px 24px #0003;transition:.2s transform,.2s filter}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.primary{background:linear-gradient(135deg,#26d895,#1aa9ca);color:#04151c}.btn.gold{background:linear-gradient(135deg,#ffd76a,#ffb32f);color:#2a1900}.btn.danger{background:#5b2430}.btn.ghost{background:#ffffff0a;border:1px solid #ffffff1c}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px;background:#08111fe8;backdrop-filter:blur(15px);position:sticky;top:0;z-index:20;border-bottom:1px solid #ffffff12}.brand-mini{font-weight:1000;letter-spacing:-.03em}.brand-mini span{color:var(--cyan)}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.game{padding:16px;max-width:1500px;margin:auto}.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.player-card{background:#ffffff09;border:1px solid #ffffff13;border-radius:17px;padding:12px;position:relative;overflow:hidden}.player-card.current{outline:2px solid var(--gold);background:#ffd76a12}.pname{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pstats{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:5px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}.board-wrap{background:#ffffff08;border:1px solid #ffffff12;border-radius:24px;padding:12px;box-shadow:var(--shadow);overflow:auto}.board{display:grid;grid-template-columns:repeat(8,minmax(82px,1fr));grid-template-rows:repeat(5,108px);gap:8px;min-width:720px}
+.cell{border-radius:16px;padding:8px;position:relative;border:1px solid #ffffff25;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 20px #0002}.cell .num{font-size:11px;font-weight:1000;opacity:.7}.cell .ctype{font-size:11px;line-height:1.05;font-weight:1000;text-transform:uppercase}.cell .icon{font-size:23px}.cell.start{background:linear-gradient(145deg,#116c5d,#123e45)}.cell.finish{background:linear-gradient(145deg,#9b741b,#513814)}.cell.impact{background:linear-gradient(145deg,#14724a,#123a31)}.cell.challenge{background:linear-gradient(145deg,#205ca9,#172f5a)}.cell.opportunity{background:linear-gradient(145deg,#80661d,#493a16)}.cell.obstacle{background:linear-gradient(145deg,#8b3540,#4c2028)}.cell.reflection{background:linear-gradient(145deg,#6e46a3,#392755)}.cell.mission{background:linear-gradient(145deg,#9c7625,#4c3915)}.cell.choice{background:linear-gradient(145deg,#177b7f,#214263)}
+.tokens{display:flex;gap:3px;flex-wrap:wrap;min-height:25px}.token{width:23px;height:23px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 8px #0008;display:grid;place-items:center;color:#07111d;font-size:10px;font-weight:1000;animation:pop .28s ease}.token.moving{animation:bounce .35s ease infinite alternate}@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}@keyframes bounce{to{transform:translateY(-7px)}}
+.side{display:flex;flex-direction:column;gap:12px}.panel{background:#ffffff09;border:1px solid #ffffff13;border-radius:20px;padding:16px}.panel h3{margin:0 0 10px}.turn-name{font-size:23px;font-weight:1000;color:var(--gold)}.dice{width:100px;height:100px;margin:14px auto;border-radius:22px;background:#f7fbff;color:#0b1726;display:grid;place-items:center;font-size:58px;box-shadow:0 12px 30px #0006}.dice.rolling{animation:roll .15s linear infinite}@keyframes roll{50%{transform:rotate(8deg) scale(.92)}}
+.roll-btn{width:100%;font-size:17px}.message{color:#d7e3f4;line-height:1.45;min-height:58px}.progress{height:10px;background:#ffffff0d;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;background:linear-gradient(90deg,#35d795,#ffd76a);transition:.4s width}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#b9c8dc}.legend span{padding:6px;border-radius:8px;background:#ffffff08}
+.overlay{position:fixed;inset:0;background:#02060ddd;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px;z-index:100}.modal{width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:26px;background:linear-gradient(145deg,#16263e,#0c1728);border:1px solid #ffffff1d;box-shadow:0 30px 90px #000b;padding:24px}.modal .type-tag{font-size:12px;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}.modal h2{font-size:28px;margin:8px 0}.modal p{color:#d4dfef;line-height:1.55}.options{display:grid;gap:9px;margin-top:16px}.option{padding:14px;text-align:left;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff17;color:white;font-weight:750}.option:hover{background:#ffffff16}.result{padding:14px;border-radius:14px;background:#ffffff0b;margin-top:14px}.score-pop{font-size:30px;font-weight:1000;color:var(--gold)}
+.form-card{width:min(780px,100%)}.setup-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}.field{background:#ffffff08;border-radius:15px;padding:12px;border:1px solid #ffffff12}.field label{display:block;color:#aebfd6;font-size:12px;font-weight:800;margin-bottom:6px}.field input{width:100%;border:0;outline:0;padding:10px;border-radius:10px;background:#081321;color:white}.content{max-width:900px}.content h2{font-size:32px}.content h3{color:var(--gold);margin-top:24px}.content p,.content li{color:#d3deed;line-height:1.6}.content ul,.content ol{padding-left:22px}
+.timer{font-size:54px;font-weight:1000;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}.rubric{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.rubric button{padding:12px;border-radius:12px;background:#ffffff0b;color:white;border:1px solid #ffffff18}.rubric button.selected{outline:2px solid var(--gold);background:#ffd76a20}
+.ranking{display:grid;gap:10px;margin:18px 0}.rank{display:grid;grid-template-columns:45px 1fr auto;gap:10px;align-items:center;padding:13px;border-radius:15px;background:#ffffff0a}.rank:first-child{outline:2px solid var(--gold)}.place{font-size:24px;font-weight:1000}.final-score{font-size:22px;font-weight:1000;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1d31;border:1px solid #ffffff20;border-radius:14px;padding:12px 18px;z-index:200;box-shadow:var(--shadow);animation:toast .3s ease}@keyframes toast{from{transform:translate(-50%,20px);opacity:0}}
+@media(max-width:980px){.main-grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.status-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.hero-card{padding:28px 20px}.game{padding:8px}.topbar{padding:10px}.status-grid{grid-template-columns:1fr 1fr}.player-card{padding:9px}.pstats{font-size:11px}.side{grid-template-columns:1fr}.board{grid-template-columns:repeat(8,72px);grid-template-rows:repeat(5,88px);min-width:620px}.cell{border-radius:12px;padding:6px}.cell .ctype{font-size:9px}.cell .icon{font-size:18px}.setup-grid{grid-template-columns:1fr}.modal{padding:19px}.modal h2{font-size:23px}.top-actions .btn{padding:9px 10px;font-size:12px}.rubric{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="home" class="screen hero">
+ <div class="hero-card">
+  <div class="badge">🎯 Jogo educativo • Jovens Aprendizes</div>
+  <div class="logo">MISSÃO<br>FUTURO</div>
+  <p class="subtitle">O papel do jovem na mudança da sociedade</p>
+  <p class="tagline">“Toda mudança começa com uma escolha.”</p>
+  <div class="actions">
+   <button class="btn primary" onclick="showSetup()">▶ JOGAR</button>
+   <button class="btn" onclick="showInfo('how')">📖 COMO JOGAR</button>
+   <button class="btn" onclick="showInfo('goal')">🎯 OBJETIVO</button>
+   <button class="btn ghost" onclick="showInfo('instructor')">🧑‍🏫 MODO INSTRUTOR</button>
+  </div>
+ </div>
+</section>
+
+<section id="setup" class="screen hero hidden">
+ <div class="hero-card form-card">
+  <div class="badge">Preparar partida</div><h1>Monte suas equipes</h1>
+  <p style="color:#b9c8dc">Preencha de 2 a 4 nomes. Cada nome pode representar uma pessoa ou uma equipe.</p>
+  <div class="setup-grid">
+   <div class="field"><label>🟢 JOGADOR / EQUIPE 1</label><input id="p1" value="Equipe Verde" maxlength="24"></div>
+   <div class="field"><label>🔵 JOGADOR / EQUIPE 2</label><input id="p2" value="Equipe Azul" maxlength="24"></div>
+   <div class="field"><label>🟡 JOGADOR / EQUIPE 3 (opcional)</label><input id="p3" placeholder="Nome" maxlength="24"></div>
+   <div class="field"><label>🟣 JOGADOR / EQUIPE 4 (opcional)</label><input id="p4" placeholder="Nome" maxlength="24"></div>
+  </div>
+  <div class="actions"><button class="btn primary" onclick="startGame()">INICIAR MISSÃO →</button><button class="btn ghost" onclick="goHome()">Voltar</button></div>
+ </div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+ <header class="topbar"><div class="brand-mini">MISSÃO <span>FUTURO</span></div><div class="top-actions">
+  <button class="btn ghost" onclick="showInfo('instructor')">🧑‍🏫 Instrutor</button>
+  <button class="btn danger" onclick="newGame()">↻ Nova partida</button>
+ </div></header>
+ <main class="game">
+  <div id="statusGrid" class="status-grid"></div>
+  <div class="main-grid">
+   <div class="board-wrap"><div id="board" class="board"></div></div>
+   <aside class="side">
+    <div class="panel">
+     <div style="color:#9fb0c9;font-size:12px;font-weight:900">VEZ DE</div><div id="turnName" class="turn-name">—</div>
+     <div class="dice" style="font-size:42px">🎲</div>
+     <div style="text-align:center;color:#9fb0c9;font-size:12px;font-weight:900">JOGUE O DADO FÍSICO E DIGITE O RESULTADO</div>
+     <input id="physicalDice" type="number" inputmode="numeric" min="1" max="6" placeholder="1–6"
+       style="width:100%;margin:10px 0;padding:13px;text-align:center;font-size:28px;font-weight:1000;border-radius:14px;border:1px solid #ffffff25;background:#081321;color:white">
+     <button id="rollBtn" class="btn gold roll-btn" onclick="usePhysicalDice()">MOVER PEÃO</button>
+     <div class="progress"><div id="turnProgress"></div></div>
+    </div>
+    <div class="panel"><h3>📣 Rodada</h3><div id="message" class="message">Joguem o dado físico. Digite o número que sair.</div></div>
+    <div class="panel"><h3>Mapa de impacto</h3><div class="legend">
+     <span>🟢 Impacto</span><span>🔵 Desafio</span><span>🟡 Oportunidade</span><span>🔴 Obstáculo</span><span>🟣 Reflexão</span><span>⭐ Missão</span><span>🔷 Escolha</span><span>🏁 Futuro</span>
+    </div></div>
+   </aside>
+  </div>
+ </main>
+</section>
+
+<div id="overlay" class="overlay hidden"><div id="modal" class="modal"></div></div>
+<script>
+const TYPES = ["start", "impact", "challenge", "opportunity", "obstacle", "reflection", "impact", "choice", "challenge", "opportunity", "impact", "mission", "obstacle", "reflection", "challenge", "impact", "choice", "opportunity", "obstacle", "impact", "reflection", "challenge", "mission", "opportunity", "impact", "obstacle", "choice", "challenge", "reflection", "impact", "opportunity", "mission", "obstacle", "impact", "challenge", "reflection", "choice", "impact", "opportunity", "finish"];
+const impactCards = [["Inclusão no time", "Durante uma atividade, você percebe que um colega novo está sendo deixado de lado. O que você faz?", [["Convido a pessoa para participar e ajudo a integrá-la.", 8, 1, "Você transformou inclusão em atitude."], ["Espero alguém tomar a iniciativa.", 1, 0, "Perceber é importante; agir amplia o impacto."], ["Ignoro, porque não é responsabilidade minha.", -5, -1, "Omissão também influencia o ambiente."]]], ["Crédito compartilhado", "Uma ideia sua deu certo, mas várias pessoas ajudaram a executá-la. Como você apresenta o resultado?", [["Reconheço as contribuições e explico meu papel.", 8, 0, "Ética e colaboração fortalecem confiança."], ["Digo apenas que foi uma vitória da equipe.", 5, 0, "Boa postura, embora seu papel também possa ser comunicado."], ["Assumo todo o crédito.", -6, -1, "Apropriar-se do trabalho alheio destrói confiança."]]], ["Segurança primeiro", "Você nota um cabo solto em uma área de circulação no trabalho.", [["Sinalizo o risco e aviso o responsável.", 8, 1, "Prevenção é responsabilidade compartilhada."], ["Desvio e sigo meu caminho.", 0, 0, "Você se protegeu, mas o risco continua."], ["Faço uma brincadeira sobre alguém tropeçar.", -5, -1, "Riscos de segurança não são brincadeira."]]], ["Consumo consciente", "Na copa, copos descartáveis são usados em excesso todos os dias.", [["Passo a usar recipiente reutilizável e incentivo a equipe.", 7, 0, "Pequenas escolhas repetidas geram impacto."], ["Uso descartável porque todo mundo usa.", -2, 0, "Normalizar desperdício mantém o problema."], ["Escondo os copos para ninguém usar.", 0, 0, "Boa intenção sem diálogo pode criar outro problema."]]], ["Fake news", "Chega no grupo uma notícia alarmante sobre a empresa, sem fonte.", [["Verifico a fonte antes de compartilhar.", 8, 0, "Responsabilidade digital também é cidadania."], ["Encaminho avisando que 'não sei se é verdade'.", -4, -1, "O aviso não impede a desinformação."], ["Pergunto quem mandou, mas compartilho mesmo assim.", -5, -1, "Compartilhar sem verificar amplia o dano."]]], ["Respeito às diferenças", "Um colega faz uma piada depreciativa sobre o jeito de falar de outra pessoa.", [["Não reforço a piada e sinalizo com respeito que ela pode ferir.", 8, 0, "Coragem com respeito muda a cultura."], ["Rio para não ficar estranho.", -4, 0, "Rir pode validar o comportamento."], ["Gravo e posto nas redes.", -7, -1, "Expor aumenta o dano e não resolve o conflito."]]], ["Ajuda responsável", "Você termina sua tarefa antes do prazo e percebe que a equipe está sobrecarregada.", [["Pergunto onde posso ajudar sem abandonar minhas responsabilidades.", 7, 1, "Proatividade com alinhamento gera impacto."], ["Fico no celular até o horário acabar.", -3, 0, "Tempo disponível pode ser usado para aprender e colaborar."], ["Faço o trabalho do colega sem avisar.", 1, 0, "Ajudar sem combinar pode gerar retrabalho."]]], ["Economia de recursos", "Uma sala vazia ficou com luz e ar-condicionado ligados.", [["Desligo se for seguro e conforme as regras do local.", 6, 0, "Consciência ambiental aparece no cotidiano."], ["Deixo porque a conta não é minha.", -4, 0, "Recursos coletivos também exigem responsabilidade."], ["Reclamo no grupo, mas não faço nada.", 0, 0, "Comunicar ajuda; agir de forma adequada ajuda mais."]]], ["Feedback maduro", "Seu líder aponta um erro real no seu trabalho.", [["Escuto, tiro dúvidas e corrijo o processo.", 8, 0, "Feedback vira crescimento quando gera ação."], ["Concordo na hora, mas ignoro depois.", -4, 0, "Concordância sem mudança não é aprendizado."], ["Culpo outra pessoa.", -6, -1, "Transferir responsabilidade impede evolução."]]], ["Acessibilidade", "Você percebe que uma apresentação importante tem letras pequenas e baixo contraste.", [["Sugiro ajustes para torná-la mais acessível.", 7, 0, "Inclusão também acontece no design e na comunicação."], ["Não falo nada porque consigo ler.", -2, 0, "A experiência dos outros também importa."], ["Digo que quem não enxerga deve chegar mais perto.", -6, -1, "Acessibilidade não deve depender de constrangimento."]]], ["Erro percebido", "Você encontra um dado incorreto em uma planilha já enviada.", [["Aviso rapidamente e proponho a correção.", 8, 0, "Transparência reduz o impacto do erro."], ["Espero para ver se alguém percebe.", -4, 0, "Adiar aumenta o risco."], ["Apago evidências de que fui eu.", -8, -1, "Ocultar erro agrava o problema ético."]]], ["Escuta ativa", "Em uma discussão de equipe, duas pessoas falam ao mesmo tempo e ninguém se entende.", [["Proponho ouvir um de cada vez e resumir os pontos.", 7, 0, "Organizar a conversa reduz conflito."], ["Falo mais alto para impor minha ideia.", -4, -1, "Volume não substitui argumento."], ["Saio da conversa.", -2, 0, "Evitar sempre o conflito impede soluções."]]], ["Voluntariado possível", "Uma ação comunitária precisa de apoio por duas horas no sábado e você tem disponibilidade.", [["Participo e combino uma contribuição concreta.", 7, 1, "Disponibilidade vira impacto quando encontra ação."], ["Compartilho o convite, mas não participo.", 2, 0, "Divulgar ajuda, embora a ação direta gere mais impacto."], ["Critico porque 'isso não resolve tudo'.", -3, 0, "Nenhuma ação isolada resolve tudo; ainda assim pode melhorar algo."]]], ["Uso ético de IA", "Você usa IA para ajudar a organizar um relatório.", [["Reviso, confiro os fatos e assumo responsabilidade pelo resultado.", 8, 0, "Tecnologia potencializa trabalho; responsabilidade continua humana."], ["Copio tudo sem ler.", -5, -1, "Automação sem revisão cria risco."], ["Digo que fiz tudo sozinho para parecer melhor.", -4, 0, "Transparência sobre o processo fortalece confiança."]]], ["Pontualidade coletiva", "Você percebe que seus atrasos estão fazendo a equipe repetir instruções.", [["Reorganizo minha rotina e aviso com antecedência em imprevistos.", 8, 0, "Responsabilidade individual protege o tempo coletivo."], ["Digo que cinco minutos não fazem diferença.", -4, 0, "Pequenos atrasos recorrentes acumulam impacto."], ["Peço para sempre esperarem por mim.", -6, -1, "O coletivo não deve absorver continuamente uma falha evitável."]]]];
+const challengeCards = [["Conflito no grupo", "Dois colegas discordam e pedem que você escolha um lado sem ouvir a história toda.", [["Ouço os fatos e ajudo a focar no problema, não nas pessoas.", 7, 0, "Mediação começa pela compreensão."], ["Escolho meu amigo.", -5, -1, "Lealdade não substitui justiça."], ["Espalho a discussão para o restante da turma.", -6, -1, "Exposição tende a ampliar o conflito."]]], ["Mensagem fora de hora", "Você está irritado e quer responder imediatamente uma mensagem de trabalho.", [["Releio, espero alguns minutos e respondo com objetividade.", 7, 0, "Autocontrole também é competência profissional."], ["Respondo no mesmo tom.", -5, -1, "Reatividade costuma aumentar o conflito."], ["Mando indireta nas redes.", -7, -1, "Levar conflito profissional para exposição pública piora o cenário."]]], ["Pressão do grupo", "Colegas querem que você registre presença de alguém que faltou.", [["Recuso e explico que isso é desonesto.", 9, 0, "Integridade vale especialmente sob pressão."], ["Faço porque é meu amigo.", -9, -2, "Fraude não vira ética por amizade."], ["Finjo que não ouvi.", -2, 0, "Evitar posicionamento pode permitir a prática."]]], ["Prioridades", "Você recebe duas tarefas para o mesmo horário e não conseguirá fazer ambas bem.", [["Alinho prioridades e prazos com o responsável.", 7, 0, "Comunicação precoce evita surpresa e retrabalho."], ["Escolho a mais fácil e não aviso.", -4, -1, "Prioridade deve ser alinhada, não presumida."], ["Entrego as duas incompletas.", -5, -1, "Quantidade sem qualidade não resolve a restrição."]]], ["Cyberbullying", "Um meme humilhando um colega começa a circular no grupo.", [["Não compartilho, apoio o colega e aciono um adulto/responsável quando necessário.", 9, 1, "Interromper a cadeia reduz o dano."], ["Só vejo e não reajo.", 0, 0, "Não amplificar ajuda, mas pode haver espaço para apoio."], ["Compartilho em outro grupo.", -9, -2, "Você amplia diretamente a agressão."]]], ["Cliente irritado", "Uma pessoa fala com você de forma ríspida no atendimento.", [["Mantenho respeito, escuto e busco apoio conforme o procedimento.", 7, 0, "Profissionalismo não exige aceitar abuso; exige condução adequada."], ["Respondo com ironia.", -5, -1, "Ironia tende a escalar o conflito."], ["Prometo algo que não posso cumprir.", -7, -1, "Promessas falsas criam um segundo problema."]]], ["Dados pessoais", "Um colega pede a senha do seu sistema para 'resolver rapidinho'.", [["Não compartilho e busco uma alternativa autorizada.", 9, 0, "Segurança da informação depende de hábitos."], ["Passo e troco depois.", -8, -1, "A senha deixou de ser secreta."], ["Escrevo a senha num papel para ele usar.", -9, -2, "Além de compartilhar, você cria outro risco."]]], ["Erro de comunicação", "Você entendeu uma orientação de um jeito, mas percebe que a equipe entendeu de outro.", [["Confirmo o objetivo antes de continuar.", 7, 0, "Checar entendimento custa menos que refazer."], ["Continuo do meu jeito para provar que estava certo.", -5, -1, "Ego aumenta o custo do erro."], ["Paro de trabalhar sem explicar.", -4, 0, "Silêncio não resolve ambiguidade."]]], ["Desigualdade", "Uma oportunidade de curso gratuito chegou a você e há poucas vagas.", [["Compartilho com colegas que podem se beneficiar e faço minha inscrição.", 6, 0, "Oportunidade pode crescer quando circula."], ["Escondo para reduzir concorrência.", -5, 0, "Competição não precisa eliminar cooperação."], ["Inscrevo pessoas sem perguntar.", 0, 0, "Boa intenção também precisa respeitar autonomia."]]], ["Saúde no trabalho", "Você está inseguro sobre como executar uma tarefa que envolve risco.", [["Paro e peço orientação antes de executar.", 9, 0, "Dúvida em segurança deve ser tratada antes da ação."], ["Improviso para não parecer inexperiente.", -9, -2, "Aparência de confiança não vale um acidente."], ["Peço a outro aprendiz igualmente inseguro.", -5, -1, "Transferir a dúvida não elimina o risco."]]], ["Reunião improdutiva", "A conversa saiu do tema e o tempo está acabando.", [["Retomo o objetivo e proponho próximos passos.", 6, 0, "Foco é uma forma de respeito ao tempo."], ["Começo outro assunto.", -3, 0, "Você amplia a dispersão."], ["Fico reclamando da reunião depois.", -2, 0, "Feedback útil precisa apontar melhoria."]]], ["Boato", "Você ouve um rumor sobre a demissão de um colega.", [["Não espalho e trato apenas informações verificadas.", 7, 0, "Privacidade e responsabilidade evitam danos."], ["Pergunto para várias pessoas se é verdade.", -4, 0, "A investigação informal já espalha o rumor."], ["Conto como se fosse confirmado.", -8, -1, "Boatos podem afetar reputações e relações."]]], ["Ideia rejeitada", "Sua sugestão não foi escolhida pela equipe.", [["Pergunto os critérios e sigo contribuindo.", 6, 0, "Maturidade separa identidade de ideia."], ["Paro de ajudar.", -4, -1, "Frustração não precisa virar sabotagem."], ["Tento provar que a ideia escolhida vai falhar.", -7, -1, "Competição interna prejudica o objetivo coletivo."]]], ["Excesso de tela", "Você percebe que notificações estão atrapalhando sua tarefa.", [["Ativo foco/silêncio e defino um horário para checar mensagens.", 6, 0, "Ambiente também pode ser desenhado para favorecer foco."], ["Continuo alternando entre tudo.", -3, 0, "Trocas constantes reduzem atenção."], ["Desligo o celular sem avisar, mesmo sendo necessário para o trabalho.", 1, 0, "Foco é bom; contexto e alinhamento também importam."]]], ["Prazo perdido", "Você percebe que não cumprirá um prazo combinado.", [["Aviso antes, explico o status e proponho novo plano.", 7, 0, "Responsabilidade inclui comunicar riscos cedo."], ["Espero o prazo passar.", -5, -1, "Silêncio elimina tempo de reação."], ["Invento uma desculpa.", -7, -1, "Uma falha operacional vira também falha de confiança."]]]];
+const opportunityCards = [["Curso gratuito", "Surgiu um curso curto de comunicação profissional. Você pode aproveitar a oportunidade.", [["Inscrevo-me e defino quando vou concluir.", 6, 1, "Oportunidade + execução = desenvolvimento."], ["Salvo o link para 'um dia'.", 1, 0, "Intenção sem agenda costuma desaparecer."]]], ["Ideia de melhoria", "Você percebe uma forma simples de reduzir desperdício no setor.", [["Organizo a ideia e apresento ao responsável.", 7, 1, "Protagonismo respeita contexto e propõe solução."], ["Guardo porque sou apenas aprendiz.", -2, 0, "Cargo não impede contribuição respeitosa."]]], ["Novo colega", "Chega uma pessoa que ainda não conhece os processos.", [["Ajudo no que sei e indico quem pode orientar o restante.", 6, 0, "Acolhimento acelera pertencimento."], ["Deixo que descubra sozinho.", -2, 0, "Integração também é responsabilidade do ambiente."]]], ["Projeto social", "A empresa abre espaço para ideias de impacto na comunidade.", [["Proponho uma ação simples, mensurável e possível.", 8, 1, "Impacto cresce quando sai do abstrato."], ["Sugiro algo enorme sem pensar em execução.", 1, 0, "Ambição precisa de viabilidade."]]], ["Mentoria", "Uma profissional experiente oferece 15 minutos para conversar.", [["Levo perguntas específicas e escuto.", 6, 0, "Preparação transforma acesso em aprendizado."], ["Vou sem pensar no que quero aprender.", 2, 0, "Ainda pode ser útil, mas você aproveita menos."]]], ["Apresentação", "Você recebe a chance de apresentar o trabalho da equipe.", [["Preparo-me e represento as contribuições do grupo.", 7, 1, "Visibilidade com responsabilidade gera confiança."], ["Uso o momento para destacar apenas meu trabalho.", -3, 0, "Oportunidade individual não precisa apagar o coletivo."]]], ["Tecnologia", "Uma ferramenta pode automatizar uma tarefa repetitiva.", [["Testo com dados seguros, valido o resultado e proponho uso responsável.", 7, 0, "Inovação precisa de validação e segurança."], ["Coloco dados confidenciais em qualquer ferramenta online.", -8, -1, "Conveniência não justifica risco de informação."]]], ["Rede de contatos", "Você conhece alguém de uma área em que tem interesse.", [["Faço perguntas respeitosas e mantenho contato profissional.", 5, 0, "Networking saudável começa por interesse genuíno."], ["Peço emprego imediatamente sem contexto.", 0, 0, "Relacionamento profissional não é apenas pedir favor."]]], ["Vaga interna", "Abriu uma oportunidade que exige uma habilidade que você ainda está desenvolvendo.", [["Leio os requisitos, identifico lacunas e busco me preparar.", 6, 1, "Empregabilidade é construída com consciência de lacunas."], ["Desisto sem avaliar.", -2, 0, "Falta atual não define capacidade futura."]]], ["Voz na reunião", "O líder pergunta se alguém tem uma percepção diferente.", [["Compartilho minha visão com respeito e argumentos.", 6, 0, "Protagonismo inclui contribuir, não apenas concordar."], ["Fico calado por medo de ser aprendiz.", -1, 0, "Hierarquia não elimina a possibilidade de contribuição."]]]];
+const obstacleCards = [["Atraso evitável", "Você ficou até tarde nas redes e perdeu o horário.", [["Assumo, aviso e ajusto minha rotina.", -2, 0, "Responsabilidade não apaga o erro, mas reduz repetição."], ["Invento que o ônibus quebrou.", -7, -1, "Uma falha vira duas quando entra a mentira."]]], ["Desperdício", "Você imprime dezenas de páginas por engano.", [["Comunico, reaproveito quando possível e ajusto o processo.", -1, 0, "Corrigir o sistema evita repetição."], ["Jogo tudo fora escondido.", -6, -1, "Ocultar impede aprendizado e aumenta desperdício."]]], ["Comentário preconceituoso", "Você percebe que uma fala sua foi ofensiva.", [["Reconheço, peço desculpas e revejo o comportamento.", 1, 0, "Responsabilização é parte da mudança."], ["Digo que foi 'só brincadeira'.", -7, -1, "Intenção não apaga impacto."]]], ["Tarefa esquecida", "Você esqueceu uma entrega importante.", [["Aviso, reorganizo e crio um método para lembrar.", -2, 0, "Aprender com a falha é melhor que escondê-la."], ["Digo que ninguém me lembrou.", -6, -1, "Responsabilidade pessoal não pode depender sempre de cobrança."]]], ["Informação confidencial", "Você comentou um assunto interno em local público.", [["Interrompo, comunico o ocorrido se necessário e redobro o cuidado.", -3, 0, "Reconhecer rapidamente ajuda a conter riscos."], ["Continuo porque 'ninguém está ouvindo'.", -8, -2, "Ambiente público não é lugar para informação restrita."]]], ["Conflito de agenda", "Você marcou compromisso pessoal no horário de uma atividade obrigatória.", [["Converso com antecedência e busco solução possível.", -2, 0, "Planejamento e comunicação reduzem impacto."], ["Simplesmente falto.", -7, -1, "Ausência sem comunicação afeta o coletivo."]]], ["Erro repetido", "Você comete pela terceira vez o mesmo erro de processo.", [["Peço ajuda para entender a causa e crio um checklist.", 0, 0, "Mudar o método é melhor que depender de memória."], ["Digo que sou ruim nisso e desisto.", -5, -1, "Rotular-se não corrige o processo."]]], ["Exposição indevida", "Você gravou um vídeo no trabalho e aparecem informações de clientes ao fundo.", [["Não publico e apago/edito o material conforme as regras.", 2, 0, "Privacidade deve vir antes do conteúdo."], ["Posto porque ninguém vai reparar.", -9, -2, "Dados podem ser ampliados e copiados rapidamente."]]], ["Competição tóxica", "Você percebe que está escondendo informação para parecer melhor que colegas.", [["Compartilho o necessário e foco em melhorar meu próprio trabalho.", 1, 0, "Competência não exige prejudicar o outro."], ["Continuo porque o mercado é competitivo.", -7, -1, "Competição não justifica sabotagem."]]], ["Cansaço e risco", "Você está muito cansado para executar uma tarefa que exige atenção.", [["Comunico e busco uma forma segura de reorganizar.", 1, 0, "Segurança exige reconhecer limites."], ["Faço correndo para terminar logo.", -8, -2, "Pressa + fadiga aumentam risco."]]]];
+const reflectionCards = [["Sua marca", "Que atitude sua faz as pessoas confiarem em você? Dê um exemplo recente."], ["Impacto invisível", "Qual pequena atitude cotidiana pode melhorar o ambiente de trabalho sem precisar de cargo ou autoridade?"], ["Coragem", "Quando foi a última vez que você discordou com respeito? O que tornou isso difícil?"], ["Comunidade", "Se você pudesse melhorar um problema do seu bairro com uma ação de baixo custo, qual seria?"], ["Redes sociais", "O que você publica ajuda, informa, diverte ou apenas reage? Como você decide o que merece ser compartilhado?"], ["Trabalho", "Que tipo de profissional você quer que as pessoas descrevam quando seu nome não estiver na sala?"], ["Responsabilidade", "Qual é a diferença entre explicar um erro e dar uma desculpa?"], ["Futuro", "Que habilidade aprendida hoje pode aumentar suas oportunidades daqui a dois anos?"], ["Inclusão", "O que faz alguém sentir que realmente pertence a um grupo?"], ["Protagonismo", "Qual problema você costuma reclamar, mas poderia começar a ajudar a resolver?"]];
+const missionCards = [["Missão: 3 soluções", "Em 45 segundos, cite três ações realistas para reduzir desperdício na escola ou no trabalho.", 10], ["Missão: ponte", "Em 45 segundos, crie uma frase que você usaria para interromper uma situação de bullying sem aumentar o conflito.", 10], ["Missão: notícia segura", "Explique em 45 segundos três verificações que faria antes de compartilhar uma notícia.", 10], ["Missão: equipe", "Em 45 segundos, proponha uma regra simples para melhorar comunicação e respeito em um grupo.", 10], ["Missão: IA com responsabilidade", "Em 45 segundos, dê um exemplo de uso útil de IA e um cuidado ético necessário.", 10]];
+
+const liveChallenges = [["Pitch relâmpago", "Em 30 segundos, escolham um problema real da escola, trabalho ou comunidade e proponham uma solução possível.", 30], ["Cena: exclusão → inclusão", "Criem uma cena congelada mostrando exclusão. Depois transformem a mesma cena em inclusão.", 45], ["Tribunal da escolha", "Defendam por 45 segundos: “Omissão também é uma escolha”. Outra equipe pode fazer uma objeção.", 45], ["Fake ou fato?", "Criem três perguntas que alguém deveria fazer antes de compartilhar uma notícia.", 40], ["Desperdício zero", "Olhem ao redor e identifiquem uma oportunidade real de reduzir desperdício. Proponham uma ação para hoje.", 45], ["Conflito em 3 atos", "Encenem rapidamente: 1) conflito, 2) reação que piora, 3) resposta assertiva que melhora.", 60], ["IA: pode ou não pode?", "Citem um uso responsável e um irresponsável de IA no trabalho e expliquem a diferença.", 45], ["Comunicação sem voz", "Por 30 segundos, organizem a equipe em ordem de aniversário sem falar. Depois expliquem o que dificultou.", 30], ["Campanha relâmpago", "Criem um slogan de até 8 palavras para incentivar respeito às diferenças.", 40], ["Plano de segurança", "Imaginem que identificaram um risco no trabalho. Criem uma sequência de três atitudes seguras.", 40], ["Reconhecimento", "Cada integrante reconhece uma competência real de outro integrante, sem repetir competências.", 45], ["Ponte entre diferenças", "Criem uma frase que vocês usariam para interromper uma piada preconceituosa sem iniciar uma briga.", 40]];
+let liveUsed=0, liveTimer=null;
+const meta = {
+ start:["🚀","Início"], impact:["🟢","Impacto positivo"],challenge:["🔵","Desafio"],opportunity:["🟡","Oportunidade"],
+ obstacle:["🔴","Obstáculo"],reflection:["🟣","Reflexão"],mission:["⭐","Missão especial"],choice:["🔷","Escolha que transforma"],finish:["🏁","Futuro"]
+};
+const colors=["#29d17d","#3c8dff","#ffc83d","#a970ff"];
+let players=[], current=0, locked=false, used={impact:0,challenge:0,opportunity:0,obstacle:0,reflection:0,mission:0}, finishOrder=[], finalMissionQueue=[];
+let audioCtx=null;
+
+function beep(freq=500,dur=.08){
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch(e){}
+}
+function byId(x){return document.getElementById(x)}
+function hideAll(){["home","setup","gameScreen"].forEach(x=>byId(x).classList.add("hidden"))}
+function goHome(){hideAll();byId("home").classList.remove("hidden")}
+function showSetup(){hideAll();byId("setup").classList.remove("hidden")}
+function showInfo(kind){
+ const blocks={
+ how:`<div class="type-tag">Regras</div><h2>Como jogar</h2><ol><li>Cada jogador ou equipe escolhe um peão.</li><li>Todos começam no início.</li><li>Na sua vez, jogue o dado físico e digite o resultado no jogo.</li><li>O peão avança automaticamente.</li><li>A casa pode abrir uma decisão, consequência, reflexão ou desafio presencial com cronômetro.</li><li>Escolha uma atitude e veja a consequência.</li><li>Boas decisões geram <b>Pontos de Impacto</b>.</li><li>Ao chegar ao fim, cumpra a Missão Final.</li><li>A classificação combina posição, impacto e missões — chegar primeiro não garante a vitória.</li></ol>`,
+ goal:`<div class="type-tag">Objetivo pedagógico</div><h2>Escolhas criam futuro</h2><p>Perceber que protagonismo não depende de idade ou cargo. Escolhas sobre ética, respeito, sustentabilidade, comunicação, segurança, inclusão, tecnologia e cidadania afetam pessoas e ambientes.</p><p><b>Frase-chave:</b> Toda mudança começa com uma escolha.</p>`,
+ instructor:`<div class="type-tag">Modo Instrutor</div><h2>Guia de facilitação</h2>
+ <h3>Objetivo pedagógico</h3><p>Transformar temas de cidadania e mundo do trabalho em decisões concretas, estimulando argumentação, responsabilidade e protagonismo juvenil.</p>
+ <h3>Habilidades trabalhadas</h3><p>Pensamento crítico, ética, comunicação, colaboração, inclusão, cidadania digital, sustentabilidade, autorresponsabilidade, segurança e resolução de conflitos.</p>
+ <h3>Formato recomendado</h3><p><b>Duração:</b> 40–60 min. <b>Participantes:</b> 2–4 equipes; ideal para turmas maiores divididas em grupos. Uma pessoa pode operar o jogo no projetor.</p>
+ <h3>Como facilitar</h3><p><b>Novo:</b> nas casas 🎭 DESAFIO AO VIVO, a equipe precisa executar algo em sala. Você atribui a consequência: 0 e volta 1; +5; ou +8 e avança 1.</p><p>Antes de revelar a consequência, peça que a equipe defenda a escolha em 20–30 segundos. Evite transformar a atividade em “acertar o que o professor quer”; pergunte quais seriam os efeitos reais da decisão.</p>
+ <h3>Perguntas durante o jogo</h3><ul><li>Quem é afetado por essa escolha?</li><li>O que mudaria se todo mundo agisse assim?</li><li>Qual alternativa parece mais fácil? E qual é mais responsável?</li><li>Existe uma quarta opção melhor que as apresentadas?</li></ul>
+ <h3>Debriefing</h3><ol><li>Qual escolha foi mais difícil?</li><li>Qual situação mais parece com a realidade?</li><li>O jovem realmente pode transformar a sociedade?</li><li>Qual problema da nossa comunidade poderia ser melhorado?</li><li>Qual atitude você pode começar hoje?</li><li>O que você aprendeu sobre responsabilidade?</li><li>Como suas atitudes no trabalho podem gerar impacto?</li></ol>`
+ };
+ openModal(blocks[kind]+`<div class="actions" style="margin-top:20px"><button class="btn primary" onclick="closeModal()">Fechar</button></div>`);
+}
+function openModal(content){byId("modal").innerHTML=content;byId("overlay").classList.remove("hidden")}
+function closeModal(){byId("overlay").classList.add("hidden")}
+function startGame(){
+ let names=[1,2,3,4].map(i=>byId("p"+i).value.trim()).filter(Boolean);
+ if(names.length<2){toast("Cadastre pelo menos 2 jogadores/equipes.");return}
+ players=names.map((name,i)=>({name,pos:0,impact:0,missions:0,finished:false,finishRank:0,finalMission:0,color:colors[i]}));
+ current=0;locked=false;finishOrder=[];finalMissionQueue=[];Object.keys(used).forEach(k=>used[k]=0);
+ hideAll();byId("gameScreen").classList.remove("hidden");renderBoard();renderStatus();updateTurn();setMessage("A missão começou. Joguem o dado físico e digitem o resultado. Algumas casas vão tirar a equipe da cadeira.");
+}
+function renderBoard(){
+ const b=byId("board");b.innerHTML="";
+ for(let i=0;i<TYPES.length;i++){
+   const row=Math.floor(i/8), idx=i%8, col=row%2===0?idx:7-idx;
+   const c=document.createElement("div");c.className="cell "+TYPES[i];c.id="cell"+i;c.style.gridRow=(row+1);c.style.gridColumn=(col+1);
+   c.innerHTML=`<div><span class="num">${i===0?"INÍCIO":i===39?"FINAL":"CASA "+i}</span><div class="icon">${meta[TYPES[i]][0]}</div><div class="ctype">${meta[TYPES[i]][1]}</div></div><div class="tokens" id="tokens${i}"></div>`;
+   b.appendChild(c);
+ }
+ renderTokens();
+}
+function renderTokens(){
+ document.querySelectorAll(".tokens").forEach(x=>x.innerHTML="");
+ players.forEach((p,i)=>{let t=document.createElement("div");t.className="token";t.id="token"+i;t.style.background=p.color;t.textContent=i+1;byId("tokens"+p.pos).appendChild(t)});
+}
+function renderStatus(){
+ byId("statusGrid").innerHTML=players.map((p,i)=>`<div class="player-card ${i===current&&!p.finished?"current":""}">
+ <div class="pname"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)} ${p.finished?"🏁":""}</div>
+ <div class="pstats"><span>📍 ${p.pos}/39</span><span>⚡ ${p.impact} impacto</span><span>⭐ ${p.missions}</span></div></div>`).join("");
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function updateTurn(){
+ if(players.every(p=>p.finished)){startFinalMissions();return}
+ if(players[current].finished){nextTurn();return}
+ byId("turnName").textContent=players[current].name;byId("turnProgress").style.width=(players[current].pos/39*100)+"%";renderStatus();byId("rollBtn").disabled=locked;if(byId("physicalDice"))byId("physicalDice").disabled=locked;
+}
+function setMessage(m){byId("message").textContent=m}
+function usePhysicalDice(){
+ const input=byId("physicalDice");
+ const n=parseInt(input.value,10);
+ if(locked) return;
+ if(!Number.isInteger(n)||n<1||n>6){toast("Digite o número que saiu no dado: de 1 a 6.");return;}
+ locked=true;byId("rollBtn").disabled=true;input.disabled=true;input.value="";
+ beep(620,.08);moveCurrent(n);
+}
+async function moveCurrent(n){
+ setMessage(`${players[current].name} tirou ${n}. Avançando...`);
+ for(let s=0;s<n;s++){
+   if(players[current].pos>=39)break;
+   players[current].pos++;renderTokens();renderStatus();beep(390+players[current].pos*4,.04);await wait(180);
+ }
+ if(players[current].pos>=39){players[current].pos=39;markFinished();return}
+ resolveCell(TYPES[players[current].pos]);
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function getCard(type){
+ const bank={impact:impactCards,challenge:challengeCards,opportunity:opportunityCards,obstacle:obstacleCards}[type];
+ const card=bank[used[type]%bank.length];used[type]++;return card;
+}
+function resolveCell(type){
+ if(type==="reflection")return showReflection();
+ if(type==="challenge" && liveUsed%2===0){liveUsed++;return showLiveChallenge();}
+ if(type==="challenge")liveUsed++;
+ if(type==="mission")return showMission();
+ if(type==="choice")return showChoice();
+ const card=getCard(type);showDecision(type,card);
+}
+function showDecision(type,card){
+ const [title,text,opts]=card;
+ openModal(`<div class="type-tag">${meta[type][0]} ${meta[type][1]}</div><h2>${title}</h2><p>${text}</p><div class="options">${opts.map((o,i)=>`<button class="option" onclick="choose('${type}',${i})">${String.fromCharCode(65+i)}) ${o[0]}</button>`).join("")}</div>`);
+ window.activeCard=card;
+}
+function choose(type,i){
+ const o=window.activeCard[2][i], p=players[current];p.impact=Math.max(0,p.impact+o[1]);
+ let move=o[2]; if(move!==0)p.pos=Math.max(0,Math.min(39,p.pos+move));
+ renderTokens();renderStatus();beep(o[1]>=0?720:180,.12);
+ byId("modal").innerHTML=`<div class="type-tag">CONSEQUÊNCIA</div><div class="score-pop">${o[1]>=0?"+":""}${o[1]} ⚡</div><h2>${o[1]>=5?"Impacto gerado":o[1]>=0?"Escolha analisada":"Impacto reduzido"}</h2><p>${o[3]}</p>${move?`<p><b>Movimento extra:</b> ${move>0?"avance":"volte"} ${Math.abs(move)} casa(s).</p>`:""}<div class="actions"><button class="btn primary" onclick="finishCard()">Continuar</button></div>`;
+}
+function showLiveChallenge(){
+ const c=liveChallenges[(liveUsed-1)%liveChallenges.length];
+ window.liveChallenge=c;
+ openModal(`<div class="type-tag">🎭 DESAFIO AO VIVO</div><h2>${c[0]}</h2><p>${c[1]}</p>
+ <p><b>Agora é com a equipe.</b> O instrutor inicia o tempo e avalia execução, colaboração e qualidade da resposta.</p>
+ <div class="timer" id="liveClock">${c[2]}</div>
+ <div class="actions"><button class="btn gold" onclick="startLiveTimer(${c[2]})">▶ Iniciar ${c[2]}s</button></div>
+ <h3 style="margin-top:18px">Consequência no jogo</h3>
+ <div class="rubric">
+  <button onclick="gradeLive(0,-1,this)">Não cumpriu<br><b>0 ⚡ • volte 1</b></button>
+  <button onclick="gradeLive(5,0,this)">Cumpriu parcialmente<br><b>+5 ⚡</b></button>
+  <button onclick="gradeLive(8,1,this)">Cumpriu bem<br><b>+8 ⚡ • avance 1</b></button>
+ </div>`);
+}
+function startLiveTimer(sec){
+ clearInterval(liveTimer);const el=byId("liveClock");el.textContent=sec;
+ liveTimer=setInterval(()=>{sec--;if(el)el.textContent=Math.max(0,sec);if(sec<=0){clearInterval(liveTimer);beep(950,.3);if(el)el.textContent="TEMPO!"}},1000);
+}
+function gradeLive(points,move){
+ clearInterval(liveTimer);const p=players[current];
+ p.impact=Math.max(0,p.impact+points);p.pos=Math.max(0,Math.min(39,p.pos+move));
+ if(points>=8)p.missions+=1;
+ renderTokens();renderStatus();
+ byId("modal").innerHTML=`<div class="type-tag">CONSEQUÊNCIA</div><div class="score-pop">${points?"+":""}${points} ⚡</div>
+ <h2>${points>=8?"Impacto em ação":points>=5?"Missão parcialmente cumprida":"A oportunidade passou"}</h2>
+ <p>${move>0?"A equipe avançou 1 casa pelo desempenho.":move<0?"A equipe volta 1 casa.":"A posição foi mantida."}</p>
+ <p><b>Pergunta-relâmpago:</b> onde essa habilidade aparece no mundo do trabalho?</p>
+ <button class="btn primary" onclick="finishCard()">Continuar</button>`;
+}
+function showReflection(){
+ const card=reflectionCards[used.reflection%reflectionCards.length];used.reflection++;
+ openModal(`<div class="type-tag">🟣 Reflexão</div><h2>${card[0]}</h2><p>${card[1]}</p><p><b>Instrutor:</b> dê até 45 segundos para a resposta. A reflexão vale +3 Pontos de Impacto pela participação.</p><div class="actions"><button class="btn primary" onclick="awardReflection()">Resposta compartilhada (+3)</button></div>`);
+}
+function awardReflection(){players[current].impact+=3;finishCard()}
+function showMission(){
+ const m=missionCards[used.mission%missionCards.length];used.mission++;
+ window.activeMission=m;openModal(`<div class="type-tag">⭐ Missão especial</div><h2>${m[0]}</h2><p>${m[1]}</p><div class="timer" id="timer">45</div><div class="actions"><button class="btn gold" onclick="runTimer(45)">▶ Iniciar 45s</button><button class="btn primary" onclick="gradeMission(10)">Cumpriu (+10)</button><button class="btn ghost" onclick="gradeMission(5)">Parcial (+5)</button></div>`);
+}
+function runTimer(sec){
+ let el=byId("timer"); if(!el)return; el.textContent=sec; let t=setInterval(()=>{sec--;if(el)el.textContent=sec;if(sec<=0){clearInterval(t);beep(900,.3);toast("Tempo! Hora de apresentar.")}},1000);
+}
+function gradeMission(points){players[current].impact+=points;players[current].missions+=points===10?1:.5;finishCard()}
+function showChoice(){
+ openModal(`<div class="type-tag">🔷 Escolha que transforma</div><h2>Lixo no ambiente de trabalho</h2><p>Você encontrou lixo espalhado em uma área comum. Ninguém sabe quem deixou ali.</p><div class="options">
+ <button class="option" onclick="choiceResult(0)">A) Ignorar. Não fui eu que joguei.</button>
+ <button class="option" onclick="choiceResult(1)">B) Recolher quando for seguro e incentivar o descarte correto.</button></div>`);
+}
+function choiceResult(good){
+ let p=players[current];if(good){p.impact+=8;p.pos=Math.min(39,p.pos+1)}else{p.impact=Math.max(0,p.impact-4);p.pos=Math.max(0,p.pos-1)}
+ renderTokens();renderStatus();byId("modal").innerHTML=`<div class="type-tag">ESCOLHA QUE TRANSFORMA</div><div class="score-pop">${good?"+8 ⚡ e avance 1":"−4 ⚡ e volte 1"}</div><h2>${good?"Responsabilidade coletiva":"A omissão também escolhe"}</h2><p>${good?"Você não precisa ter criado um problema para contribuir com a solução.":"Quando todos pensam “não fui eu”, problemas coletivos permanecem."}</p><button class="btn primary" onclick="finishCard()">Continuar</button>`;
+}
+function finishCard(){
+ closeModal();renderTokens();renderStatus();
+ if(players[current].pos>=39){markFinished();return}
+ nextTurn();
+}
+function markFinished(){
+ const p=players[current]; if(!p.finished){p.finished=true;p.finishRank=finishOrder.length+1;finishOrder.push(current);beep(950,.25)}
+ renderTokens();renderStatus();closeModal();
+ setMessage(`${p.name} chegou ao FUTURO! Ainda falta a Missão Final — e a pontuação pode mudar tudo.`);
+ nextTurn();
+}
+function nextTurn(){
+ locked=false;
+ if(players.every(p=>p.finished)){startFinalMissions();return}
+ let tries=0;do{current=(current+1)%players.length;tries++}while(players[current].finished&&tries<=players.length);
+ updateTurn();setMessage(`Vez de ${players[current].name}. Toda mudança começa com uma escolha.`);
+}
+function startFinalMissions(){
+ locked=true;finalMissionQueue=players.map((_,i)=>i);showFinalMissionForNext();
+}
+function showFinalMissionForNext(){
+ if(!finalMissionQueue.length){showFinalRanking();return}
+ const idx=finalMissionQueue.shift();window.finalIdx=idx;
+ openModal(`<div class="type-tag">🏁 MISSÃO FINAL</div><h2>VOCÊ PODE MUDAR O FUTURO</h2><p><b>${escapeHtml(players[idx].name)}</b>: vocês têm 60 segundos para criar uma ação concreta que poderiam realizar <b>na escola, no trabalho ou na comunidade</b>. Depois, apresentem a ideia para a turma.</p>
+ <div class="timer" id="timer">60</div><button class="btn gold" onclick="runTimer(60)">▶ Iniciar 60s</button>
+ <h3>Avaliação do instrutor</h3><p style="color:#9fb0c9">Escolha a nota considerando: viabilidade, impacto e clareza.</p>
+ <div class="rubric"><button onclick="selectFinal(5,this)">5 pts<br>Ideia inicial</button><button onclick="selectFinal(10,this)">10 pts<br>Boa e possível</button><button onclick="selectFinal(15,this)">15 pts<br>Clara, viável e impactante</button></div>
+ <div class="actions"><button id="saveFinal" class="btn primary" disabled onclick="saveFinal()">Salvar e continuar</button></div>`);
+}
+function selectFinal(v,el){window.finalValue=v;document.querySelectorAll(".rubric button").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");byId("saveFinal").disabled=false}
+function saveFinal(){players[window.finalIdx].finalMission=window.finalValue;players[window.finalIdx].impact+=window.finalValue;showFinalMissionForNext()}
+function showFinalRanking(){
+ const ranked=players.map((p,i)=>{
+   const positionBonus=(players.length-p.finishRank+1)*5;
+   const missionBonus=p.missions*3;
+   return {...p,total:p.impact+positionBonus+missionBonus,positionBonus,missionBonus};
+ }).sort((a,b)=>b.total-a.total||b.impact-a.impact||a.finishRank-b.finishRank);
+ openModal(`<div class="type-tag">CLASSIFICAÇÃO FINAL</div><h2>O futuro foi construído por escolhas.</h2><p>Resultado = Pontos de Impacto + bônus de chegada + desempenho em missões.</p>
+ <div class="ranking">${ranked.map((p,i)=>`<div class="rank"><div class="place">${["🥇","🥈","🥉","4º"][i]}</div><div><b>${escapeHtml(p.name)}</b><div style="color:#9fb0c9;font-size:12px">Impacto ${p.impact} • chegada +${p.positionBonus} • missões +${p.missionBonus}</div></div><div class="final-score">${p.total}</div></div>`).join("")}</div>
+ <h3>Debriefing</h3><ol><li>Qual escolha foi mais difícil?</li><li>Qual situação mais parece com a realidade?</li><li>O jovem realmente pode transformar a sociedade?</li><li>Qual problema da nossa comunidade poderia ser melhorado?</li><li>Qual atitude você pode começar hoje?</li><li>O que você aprendeu sobre responsabilidade?</li><li>Como suas atitudes no trabalho podem gerar impacto?</li></ol>
+ <div class="actions"><button class="btn primary" onclick="newGame()">Jogar novamente</button><button class="btn ghost" onclick="goHome();closeModal()">Tela inicial</button></div>`);
+}
+function newGame(){if(confirm("Iniciar uma nova partida? O progresso atual será perdido.")){closeModal();players=[];showSetup()}}
+function toast(msg){let t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+</script>
+</body></html>
